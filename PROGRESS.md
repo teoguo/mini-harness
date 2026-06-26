@@ -12,11 +12,17 @@ Top of file = at-a-glance gate table (kept current).
 | G3 task set ≥8, ≥3 execution-dependent | 8+ / 3+ | 13 tasks, 7 exec-dependent | ✅ |
 | G4 baseline pass@1 ≥ 0.90 | ≥0.90 | 1.0 (13/13, small-N) | ✅ |
 | G5 [headline] cut run_bash → ≥15pp drop | ≥15pp | **−23.1pp** (1.0→0.769) | ✅ |
-| G6 compaction → ≥25% token cut, ≤5pp pass loss | — | not started | ⏳ |
-| G7 pass@k (k≥3) with spread | — | not started | ⏳ |
-| G8 delivery: real numbers, clean repo, no key | — | in progress | ⏳ |
+| G6 compaction → ≥25% token cut, ≤5pp pass loss | ≥25% / ≤5pp | **−39.0%** tok, 0pp pass loss | ✅ |
+| G7 pass@k (k≥3) with spread | report w/ spread | pass@1=pass@3=1.0, stdev 0 (k=3,temp .7,39 attempts) | ✅ |
+| G8 delivery: real numbers, clean repo, no key | — | README+FINDINGS real numbers, no key leak, smoke green | ✅ |
 
-Cost guard: full-eval-equivalents run so far ≈ 8. Budget ~60.
+**All gates G1–G8 met.** Cost guard: full-eval-equivalents run ≈ 22. Budget ~60 → well under.
+
+### M5 — delivery (G8)
+- FINDINGS.md written (method + 5 findings + honest small-N scope + ASCII chart).
+- README rewritten with real numbers (13-task profile, findings table, updated commands/backlog).
+- CSV export `eval/export_csv.py` → `eval/results/summary.csv` (11 rows).
+- Cleaned `__pycache__`/`_runs`; smoke green; grep confirms no key in tracked files.
 
 ## Assumptions / decisions log
 - DeepSeek `deepseek-chat`, temperature 0.0, OpenAI-compatible HTTP, stdlib only.

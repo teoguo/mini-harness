@@ -1,0 +1,12 @@
+experiment,arm,pass_rate,avg_turns,avg_tool_calls,avg_total_tokens,avg_latency_s
+baseline,baseline,1.0,4.92,4.38,12195.2,8.34
+compact,no_compact,1.0,4.85,4.31,13084.4,8.41
+compact,compact,1.0,4.92,4.46,7975.0,8.36
+plan,baseline,1.0,5.15,4.62,14122.5,8.37
+plan,plan_first,1.0,4.69,4.0,12685.5,7.36
+tools,all_tools,1.0,4.85,4.38,12480.5,8.26
+tools,no_run_bash,0.769,7.08,6.85,45250.8,16.99
+turns,turns_4,0.923,3.92,3.85,8126.5,6.38
+turns,turns_8,1.0,4.92,4.54,13271.0,8.72
+turns,turns_12,1.0,4.77,4.15,12872.5,8.68
+turns,turns_16,1.0,4.54,3.92,12418.0,8.2
