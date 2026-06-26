@@ -30,10 +30,12 @@ class Config:
     compact: bool = False                        # context-compaction on/off
     token_budget: int = 6000                     # history budget when compact=True
     temperature: float = 0.0
+    model: str | None = None                     # None = env/default model; set to vary the model axis
+    timeout: float = 120.0                       # raise for slow models (e.g. reasoner)
 
 
 def run_suite(config: Config, only: list[str] | None = None, verbose: bool = False) -> list[Trace]:
-    client = LLMClient(temperature=config.temperature)
+    client = LLMClient(model=config.model, temperature=config.temperature, timeout=config.timeout)
     agent = Agent(
         client,
         system_prompt=config.system_prompt,

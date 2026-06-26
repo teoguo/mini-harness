@@ -2,6 +2,14 @@ experiment,arm,pass_rate,avg_turns,avg_tool_calls,avg_total_tokens,avg_latency_s
 baseline,baseline,1.0,4.92,4.38,12195.2,8.34
 compact,no_compact,1.0,4.85,4.31,13084.4,8.41
 compact,compact,1.0,4.92,4.46,7975.0,8.36
+factorial,turns4_baseline,0.923,3.92,3.92,8119.5,6.21
+factorial,turns4_plan,0.923,3.85,3.46,7995.9,6.23
+factorial,turns8_baseline,1.0,4.92,4.46,12721.3,9.42
+factorial,turns8_plan,1.0,4.69,4.0,12680.3,8.56
+model,chat_all_tools,1.0,4.92,4.54,13320.1,8.13
+model,chat_no_bash,0.769,7.46,7.23,37708.4,12.82
+model,reasoner_all_tools,1.0,4.46,3.77,13077.1,7.76
+model,reasoner_no_bash,0.769,6.23,5.69,68565.2,71.63
 plan,baseline,1.0,5.15,4.62,14122.5,8.37
 plan,plan_first,1.0,4.69,4.0,12685.5,7.36
 tools,all_tools,1.0,4.85,4.38,12480.5,8.26

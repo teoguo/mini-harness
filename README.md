@@ -46,6 +46,8 @@ python3 eval/ablation.py tools     # headline: drop run_bash -> does pass-rate c
 python3 eval/ablation.py compact   # context compaction on vs off
 python3 eval/ablation.py turns     # max_turns sweep {4,8,12,16}
 python3 eval/ablation.py plan      # 'plan first' system prompt
+python3 eval/ablation.py model     # cross-model: run_bash ablation on chat vs reasoner
+python3 eval/ablation.py factorial # 2x2: turn budget x plan-first (interaction)
 
 # 6. variance: run the suite k times
 python3 eval/passk.py --k 3 --temp 0.7
@@ -75,6 +77,12 @@ time, graded by running the code. Full write-up in [FINDINGS.md](FINDINGS.md); h
 
 - **pass@k** (k=3, temp 0.7, 39 attempts): pass@1 = pass@3 = 1.000, stdev 0 — the suite has
   no run-to-run flakiness, so the deltas above are signal, not noise.
+- **Cross-model** (`run_bash` ablation on `deepseek-chat` vs `deepseek-reasoner`): identical
+  **−23.1 pp**, interaction 0.0 pp — the finding generalizes; a stronger model doesn't reason
+  around the missing tool, it just fails more expensively (~1.8× tokens, ~5.6× wall-clock).
+- **2×2 factorial** (turn budget × plan-first): main effects +7.7 pp (turns 4→8) / 0.0 pp
+  (plan), **interaction 0.0 pp** — the knobs are independent; the budget sets a hard floor that
+  planning can't compress below.
 - **Honest scope:** N = 13 is small (small-N); absolute numbers are noisy, the *deltas and
   their direction* are the point. The 10/13 tasks that survive losing `run_bash` are the
   honest nuance — execution feedback only bites when the agent must observe a value it
@@ -94,11 +102,13 @@ A model's raw capability is fixed at inference time; what you *get out of it* is
 
 ## Where it goes next
 
-Done in this round: context compaction, tool-set / turn-budget / plan-first ablations,
-multi-file unittest repo + planted-regression tasks, pass@k. Still open:
+Done so far: context compaction, tool-set / turn-budget / plan-first ablations, multi-file
+unittest repo + planted-regression tasks, pass@k, **cross-model comparison** (chat vs
+reasoner) and a **2×2 factorial** (turn budget × plan-first). Still open:
 
 - [ ] Harder, longer-horizon tasks — the current suite is zero-variance (too easy) for
-      `deepseek-chat`; real flakiness needs tasks that genuinely stress the agent.
+      `deepseek-chat`; real flakiness needs tasks that genuinely stress the agent, and would
+      give the cross-model / factorial designs more room to surface an interaction.
 - [ ] Temperature ablation across the full suite; system-prompt variants.
 - [ ] Cost-per-solve curves and a per-task cost breakdown (CSV export is in `eval/results/`).
-- [ ] Compare two models under an identical harness (isolate harness vs model).
+- [ ] More of the factorial grid (e.g. compaction × turn budget) and a third model.

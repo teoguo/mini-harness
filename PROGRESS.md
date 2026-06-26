@@ -1,9 +1,9 @@
 # PROGRESS
 
-Autonomous build log. Newest entries appended at the bottom of the log section.
+Build log. Newest entries appended at the bottom of the log section.
 Top of file = at-a-glance gate table (kept current).
 
-## Gate scoreboard (G1–G8)
+## Gate scoreboard (G1–G10)
 
 | Gate | Target | Measured | Status |
 |---|---|---|---|
@@ -15,8 +15,14 @@ Top of file = at-a-glance gate table (kept current).
 | G6 compaction → ≥25% token cut, ≤5pp pass loss | ≥25% / ≤5pp | **−39.0%** tok, 0pp pass loss | ✅ |
 | G7 pass@k (k≥3) with spread | report w/ spread | pass@1=pass@3=1.0, stdev 0 (k=3,temp .7,39 attempts) | ✅ |
 | G8 delivery: real numbers, clean repo, no key | — | README+FINDINGS real numbers, no key leak, smoke green | ✅ |
+| G9 cross-model run_bash ablation + interaction | report any direction | chat & reasoner both **−23.1pp**, interaction **0.0pp**; reasoner fails costlier | ✅ |
+| G10 2×2 factorial (turns × plan) + interaction | null ok | turns 4→8 **+7.7pp**, plan **0.0pp**, interaction **0.0pp** (null) | ✅ |
 
-**All gates G1–G8 met.** Cost guard: full-eval-equivalents run ≈ 22. Budget ~60 → well under.
+**All gates G1–G10 met.** Cost guard: full-eval-equivalents ≈ 22 + ~12 (M6) ≈ 34. Budget ~60+15 → under.
+
+**Round M6 (this round), real numbers + direction:**
+- **Cross-model (G9):** removing `run_bash` costs the *same* −23.1pp on `deepseek-chat` and `deepseek-reasoner` (interaction 0.0pp) — the finding generalizes; the only difference is the reasoner burns ~1.8× tokens / ~5.6× wall-clock failing the same 3 tasks.
+- **2×2 factorial (G10):** turn-budget main effect +7.7pp (4→8), plan-first main effect 0.0pp, **interaction 0.0pp (null)** — knobs are independent; plan-first does not rescue the tight-budget `count_errors`.
 
 ### M5 — delivery (G8)
 - FINDINGS.md written (method + 5 findings + honest small-N scope + ASCII chart).
@@ -58,3 +64,10 @@ Top of file = at-a-glance gate table (kept current).
   - Side finding: without run_bash the agent burns **3.6× tokens** (12.5k→45.3k avg) AND still fails the hard 3 (sum_records tried 260k tok, never converged). Execution feedback buys both correctness *and* efficiency.
   - Honest nuance: 10/13 tasks survive without run_bash — execution feedback is load-bearing specifically when the agent must observe a value it cannot predict or compute in-context.
 - Saved `eval/results/ablation_tools.json`.
+
+### M6 — cross-model + 2×2 factorial (G9, G10)
+- Added `Config.model` + `Config.timeout` (default None/120 → no change to existing arms); `run_suite` passes them to LLMClient. Added `ablation.py model` and `ablation.py factorial` branches + post-analysis prints; results saved to JSON `analysis` blocks.
+- Verified `deepseek-reasoner` returns tool_calls (probe) before full run; reasoner arms use timeout=300s.
+- G9 cross-model: chat baseline/no-bash 1.0/0.769, reasoner 1.0/0.769; both −23.1pp; interaction 0.0pp. Same 3 tasks flip on both. Reasoner no-bash avg 68.6k tok / 71.6s vs chat 37.7k / 12.8s. → `ablation_model.json`, FINDINGS §6.
+- G10 factorial: cells turns4 {0.923, 0.923}, turns8 {1.0, 1.0}; main effects +7.7pp (turns) / 0.0pp (plan); interaction 0.0pp null. `count_errors` is the lone turns=4 failure in both arms. → `ablation_factorial.json`, FINDINGS §7.
+- Changes are additive only: existing ablation arms/numbers untouched.
