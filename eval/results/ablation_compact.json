@@ -1,0 +1,345 @@
+{
+  "ablation": "compact",
+  "arms": [
+    "no_compact",
+    "compact"
+  ],
+  "aggregate": {
+    "no_compact": {
+      "tasks": 13,
+      "passed": 13,
+      "pass_rate": 1.0,
+      "avg_turns": 4.85,
+      "avg_tool_calls": 4.31,
+      "avg_total_tokens": 13084.4,
+      "avg_latency_s": 8.41
+    },
+    "compact": {
+      "tasks": 13,
+      "passed": 13,
+      "pass_rate": 1.0,
+      "avg_turns": 4.92,
+      "avg_tool_calls": 4.46,
+      "avg_total_tokens": 7975.0,
+      "avg_latency_s": 8.36
+    }
+  },
+  "per_task": {
+    "no_compact": [
+      {
+        "task_id": "fizzbuzz",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 3,
+        "tool_calls": 2,
+        "prompt_tokens": 2335,
+        "completion_tokens": 216,
+        "total_tokens": 2551,
+        "latency_s": 3.61
+      },
+      {
+        "task_id": "fix_bug",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 3492,
+        "completion_tokens": 325,
+        "total_tokens": 3817,
+        "latency_s": 5.8
+      },
+      {
+        "task_id": "two_sum",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 6619,
+        "completion_tokens": 961,
+        "total_tokens": 7580,
+        "latency_s": 11.88
+      },
+      {
+        "task_id": "word_count",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 3,
+        "prompt_tokens": 3037,
+        "completion_tokens": 241,
+        "total_tokens": 3278,
+        "latency_s": 4.57
+      },
+      {
+        "task_id": "roman",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 9002,
+        "completion_tokens": 1578,
+        "total_tokens": 10580,
+        "latency_s": 15.83
+      },
+      {
+        "task_id": "median",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 5,
+        "tool_calls": 4,
+        "prompt_tokens": 4064,
+        "completion_tokens": 416,
+        "total_tokens": 4480,
+        "latency_s": 7.31
+      },
+      {
+        "task_id": "debug_parse",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 3858,
+        "completion_tokens": 504,
+        "total_tokens": 4362,
+        "latency_s": 7.08
+      },
+      {
+        "task_id": "debug_window",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 4201,
+        "completion_tokens": 429,
+        "total_tokens": 4630,
+        "latency_s": 6.06
+      },
+      {
+        "task_id": "fix_regression",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 4022,
+        "completion_tokens": 378,
+        "total_tokens": 4400,
+        "latency_s": 5.94
+      },
+      {
+        "task_id": "merge_intervals",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 9459,
+        "completion_tokens": 1884,
+        "total_tokens": 11343,
+        "latency_s": 16.43
+      },
+      {
+        "task_id": "lcg_observe",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 3,
+        "prompt_tokens": 2900,
+        "completion_tokens": 182,
+        "total_tokens": 3082,
+        "latency_s": 5.02
+      },
+      {
+        "task_id": "sum_records",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 58382,
+        "completion_tokens": 461,
+        "total_tokens": 58843,
+        "latency_s": 9.1
+      },
+      {
+        "task_id": "count_errors",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 7,
+        "tool_calls": 8,
+        "prompt_tokens": 50551,
+        "completion_tokens": 600,
+        "total_tokens": 51151,
+        "latency_s": 10.7
+      }
+    ],
+    "compact": [
+      {
+        "task_id": "fizzbuzz",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 3,
+        "tool_calls": 2,
+        "prompt_tokens": 2335,
+        "completion_tokens": 216,
+        "total_tokens": 2551,
+        "latency_s": 4.14
+      },
+      {
+        "task_id": "fix_bug",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 3498,
+        "completion_tokens": 340,
+        "total_tokens": 3838,
+        "latency_s": 5.77
+      },
+      {
+        "task_id": "two_sum",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 8,
+        "tool_calls": 7,
+        "prompt_tokens": 10361,
+        "completion_tokens": 1283,
+        "total_tokens": 11644,
+        "latency_s": 14.61
+      },
+      {
+        "task_id": "word_count",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 3168,
+        "completion_tokens": 336,
+        "total_tokens": 3504,
+        "latency_s": 5.57
+      },
+      {
+        "task_id": "roman",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 8548,
+        "completion_tokens": 1423,
+        "total_tokens": 9971,
+        "latency_s": 13.23
+      },
+      {
+        "task_id": "median",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 3327,
+        "completion_tokens": 396,
+        "total_tokens": 3723,
+        "latency_s": 6.31
+      },
+      {
+        "task_id": "debug_parse",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 3858,
+        "completion_tokens": 504,
+        "total_tokens": 4362,
+        "latency_s": 7.0
+      },
+      {
+        "task_id": "debug_window",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 4,
+        "prompt_tokens": 4201,
+        "completion_tokens": 425,
+        "total_tokens": 4626,
+        "latency_s": 6.56
+      },
+      {
+        "task_id": "fix_regression",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 5,
+        "tool_calls": 5,
+        "prompt_tokens": 4919,
+        "completion_tokens": 423,
+        "total_tokens": 5342,
+        "latency_s": 7.67
+      },
+      {
+        "task_id": "merge_intervals",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 9164,
+        "completion_tokens": 1773,
+        "total_tokens": 10937,
+        "latency_s": 16.07
+      },
+      {
+        "task_id": "lcg_observe",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 0,
+        "turns": 4,
+        "tool_calls": 3,
+        "prompt_tokens": 2900,
+        "completion_tokens": 182,
+        "total_tokens": 3082,
+        "latency_s": 4.86
+      },
+      {
+        "task_id": "sum_records",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 1,
+        "turns": 6,
+        "tool_calls": 5,
+        "prompt_tokens": 26556,
+        "completion_tokens": 517,
+        "total_tokens": 27073,
+        "latency_s": 9.02
+      },
+      {
+        "task_id": "count_errors",
+        "success": true,
+        "stop_reason": "finished",
+        "compactions": 1,
+        "turns": 6,
+        "tool_calls": 6,
+        "prompt_tokens": 12579,
+        "completion_tokens": 443,
+        "total_tokens": 13022,
+        "latency_s": 7.9
+      }
+    ]
+  }
+}

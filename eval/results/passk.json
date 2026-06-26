@@ -1,0 +1,33 @@
+{
+  "k": 3,
+  "temperature": 0.7,
+  "n_tasks": 13,
+  "pass_at_1": 1.0,
+  "pass_at_3": 1.0,
+  "per_run_rates": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "spread": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "stdev": 0.0
+  },
+  "per_task_passes": {
+    "fizzbuzz": 3,
+    "fix_bug": 3,
+    "two_sum": 3,
+    "word_count": 3,
+    "roman": 3,
+    "median": 3,
+    "debug_parse": 3,
+    "debug_window": 3,
+    "fix_regression": 3,
+    "merge_intervals": 3,
+    "lcg_observe": 3,
+    "sum_records": 3,
+    "count_errors": 3
+  }
+}
