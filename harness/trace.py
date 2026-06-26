@@ -22,6 +22,7 @@ class Trace:
     steps: list[Step] = field(default_factory=list)
     success: bool | None = None
     stop_reason: str = ""        # "finished" | "max_turns" | "error"
+    compactions: int = 0         # how many times context compaction fired this run
 
     def add(self, step: Step) -> None:
         self.steps.append(step)
@@ -56,6 +57,7 @@ class Trace:
             "task_id": self.task_id,
             "success": self.success,
             "stop_reason": self.stop_reason,
+            "compactions": self.compactions,
             "turns": self.turns,
             "tool_calls": self.tool_calls,
             "prompt_tokens": self.prompt_tokens,

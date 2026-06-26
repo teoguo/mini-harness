@@ -32,18 +32,55 @@ class AgentResult:
 
 
 class Agent:
-    def __init__(self, client: LLMClient, system_prompt: str = DEFAULT_SYSTEM, max_turns: int = 12, verbose: bool = False):
+    def __init__(
+        self,
+        client: LLMClient,
+        system_prompt: str = DEFAULT_SYSTEM,
+        max_turns: int = 12,
+        verbose: bool = False,
+        allowed_tools: list[str] | None = None,
+        compact: bool = False,
+        token_budget: int = 6000,
+        keep_recent_tools: int = 2,
+    ):
         self.client = client
         self.system_prompt = system_prompt
         self.max_turns = max_turns
         self.verbose = verbose
+        # None = all tools; a list ablates the harness down to a subset.
+        self.allowed_tools = allowed_tools
+        # Context management: when on, compact old tool outputs once the live
+        # prompt token count (reported by the API) exceeds token_budget.
+        self.compact = compact
+        self.token_budget = token_budget
+        self.keep_recent_tools = keep_recent_tools
+
+    _ELIDED = "[older tool output elided by context compaction to stay within budget]"
+
+    def _compact_history(self, messages: list[dict]) -> bool:
+        """Truncate the content of older tool-result messages, preserving the
+        system prompt, the task description, and the most recent tool outputs.
+
+        Tool messages are kept in place (their tool_call_id must still line up
+        with the assistant turn that requested them) — only their *content* is
+        shrunk. Returns True if anything was actually compacted this pass.
+        """
+        tool_idxs = [i for i, m in enumerate(messages) if m.get("role") == "tool"]
+        # Leave the most recent N tool outputs intact (recent context matters most).
+        candidates = tool_idxs[: max(0, len(tool_idxs) - self.keep_recent_tools)]
+        changed = False
+        for i in candidates:
+            if messages[i]["content"] != self._ELIDED:
+                messages[i]["content"] = self._ELIDED
+                changed = True
+        return changed
 
     def run(self, task_id: str, task_prompt: str, workspace: Path) -> AgentResult:
         messages: list[dict] = [
             {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": task_prompt},
         ]
-        tools = tool_schemas()
+        tools = tool_schemas(self.allowed_tools)
         trace = Trace(task_id=task_id)
         final_text = ""
 
@@ -76,12 +113,20 @@ class Agent:
                     args = json.loads(tc["function"].get("arguments") or "{}")
                 except json.JSONDecodeError:
                     args = {}
-                result = execute(name, args, workspace)
+                result = execute(name, args, workspace, allowed=self.allowed_tools)
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tc["id"],
                     "content": result,
                 })
+
+            # Context management: if the live prompt has outgrown the budget,
+            # compact older tool outputs before the next model call.
+            if self.compact and resp.prompt_tokens > self.token_budget:
+                if self._compact_history(messages):
+                    trace.compactions += 1
+                    if self.verbose:
+                        print(f"  [compacted history @ {resp.prompt_tokens} prompt tok]")
         else:
             trace.stop_reason = "max_turns"
 

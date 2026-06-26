@@ -127,13 +127,21 @@ REGISTRY: dict[str, dict] = {
 }
 
 
-def tool_schemas() -> list[dict]:
-    return [t["schema"] for t in REGISTRY.values()]
+def tool_schemas(allowed: list[str] | None = None) -> list[dict]:
+    """Schemas the model is allowed to see. `allowed=None` exposes everything;
+    pass a subset to ablate a tool out of the harness (e.g. drop `run_bash`)."""
+    if allowed is None:
+        return [t["schema"] for t in REGISTRY.values()]
+    return [REGISTRY[n]["schema"] for n in allowed if n in REGISTRY]
 
 
-def execute(name: str, args: dict, workspace: Path) -> str:
+def execute(name: str, args: dict, workspace: Path, allowed: list[str] | None = None) -> str:
     """Dispatch a single tool call. Errors become tool output, not crashes —
     the agent must be able to see and recover from its own mistakes."""
+    if allowed is not None and name not in allowed:
+        # The model tried a disabled tool. Tell it plainly so it can adapt
+        # within the loop rather than silently crashing the run.
+        return f"ERROR: tool '{name}' is disabled in this configuration"
     tool = REGISTRY.get(name)
     if tool is None:
         return f"ERROR: unknown tool '{name}'"

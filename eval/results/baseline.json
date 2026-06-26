@@ -4,58 +4,134 @@
     "max_turns": 12
   },
   "profile": {
-    "tasks": 4,
-    "passed": 4,
+    "tasks": 10,
+    "passed": 10,
     "pass_rate": 1.0,
-    "avg_turns": 4.75,
-    "avg_tool_calls": 4.25,
-    "avg_total_tokens": 5399.5,
-    "avg_latency_s": 7.58
+    "avg_turns": 4.5,
+    "avg_tool_calls": 4.1,
+    "avg_total_tokens": 5395.0,
+    "avg_latency_s": 8.04
   },
   "per_task": [
     {
       "task_id": "fizzbuzz",
       "success": true,
       "stop_reason": "finished",
+      "compactions": 0,
       "turns": 3,
       "tool_calls": 2,
       "prompt_tokens": 2335,
       "completion_tokens": 216,
       "total_tokens": 2551,
-      "latency_s": 3.72
+      "latency_s": 3.61
     },
     {
       "task_id": "fix_bug",
       "success": true,
       "stop_reason": "finished",
+      "compactions": 0,
       "turns": 4,
       "tool_calls": 4,
-      "prompt_tokens": 3498,
-      "completion_tokens": 340,
-      "total_tokens": 3838,
-      "latency_s": 5.75
+      "prompt_tokens": 3490,
+      "completion_tokens": 324,
+      "total_tokens": 3814,
+      "latency_s": 5.31
     },
     {
       "task_id": "two_sum",
       "success": true,
       "stop_reason": "finished",
-      "turns": 8,
-      "tool_calls": 7,
-      "prompt_tokens": 10334,
-      "completion_tokens": 1371,
-      "total_tokens": 11705,
-      "latency_s": 15.49
+      "compactions": 0,
+      "turns": 6,
+      "tool_calls": 5,
+      "prompt_tokens": 6726,
+      "completion_tokens": 1063,
+      "total_tokens": 7789,
+      "latency_s": 12.67
     },
     {
       "task_id": "word_count",
       "success": true,
       "stop_reason": "finished",
+      "compactions": 0,
       "turns": 4,
       "tool_calls": 4,
-      "prompt_tokens": 3168,
-      "completion_tokens": 336,
-      "total_tokens": 3504,
-      "latency_s": 5.36
+      "prompt_tokens": 3182,
+      "completion_tokens": 327,
+      "total_tokens": 3509,
+      "latency_s": 5.56
+    },
+    {
+      "task_id": "roman",
+      "success": true,
+      "stop_reason": "finished",
+      "compactions": 0,
+      "turns": 6,
+      "tool_calls": 5,
+      "prompt_tokens": 8637,
+      "completion_tokens": 1482,
+      "total_tokens": 10119,
+      "latency_s": 15.18
+    },
+    {
+      "task_id": "median",
+      "success": true,
+      "stop_reason": "finished",
+      "compactions": 0,
+      "turns": 4,
+      "tool_calls": 4,
+      "prompt_tokens": 3329,
+      "completion_tokens": 397,
+      "total_tokens": 3726,
+      "latency_s": 5.73
+    },
+    {
+      "task_id": "debug_parse",
+      "success": true,
+      "stop_reason": "finished",
+      "compactions": 0,
+      "turns": 4,
+      "tool_calls": 4,
+      "prompt_tokens": 3848,
+      "completion_tokens": 464,
+      "total_tokens": 4312,
+      "latency_s": 6.17
+    },
+    {
+      "task_id": "debug_window",
+      "success": true,
+      "stop_reason": "finished",
+      "compactions": 0,
+      "turns": 4,
+      "tool_calls": 4,
+      "prompt_tokens": 4223,
+      "completion_tokens": 446,
+      "total_tokens": 4669,
+      "latency_s": 6.91
+    },
+    {
+      "task_id": "fix_regression",
+      "success": true,
+      "stop_reason": "finished",
+      "compactions": 0,
+      "turns": 4,
+      "tool_calls": 4,
+      "prompt_tokens": 4044,
+      "completion_tokens": 393,
+      "total_tokens": 4437,
+      "latency_s": 5.7
+    },
+    {
+      "task_id": "merge_intervals",
+      "success": true,
+      "stop_reason": "finished",
+      "compactions": 0,
+      "turns": 6,
+      "tool_calls": 5,
+      "prompt_tokens": 7811,
+      "completion_tokens": 1213,
+      "total_tokens": 9024,
+      "latency_s": 13.56
     }
   ]
 }

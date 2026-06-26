@@ -26,11 +26,23 @@ class Config:
     label: str
     system_prompt: str = DEFAULT_SYSTEM
     max_turns: int = 12
+    allowed_tools: list[str] | None = None      # None = all tools; subset ablates
+    compact: bool = False                        # context-compaction on/off
+    token_budget: int = 6000                     # history budget when compact=True
+    temperature: float = 0.0
 
 
 def run_suite(config: Config, only: list[str] | None = None, verbose: bool = False) -> list[Trace]:
-    client = LLMClient()
-    agent = Agent(client, system_prompt=config.system_prompt, max_turns=config.max_turns, verbose=verbose)
+    client = LLMClient(temperature=config.temperature)
+    agent = Agent(
+        client,
+        system_prompt=config.system_prompt,
+        max_turns=config.max_turns,
+        verbose=verbose,
+        allowed_tools=config.allowed_tools,
+        compact=config.compact,
+        token_budget=config.token_budget,
+    )
     traces: list[Trace] = []
 
     for task in get_tasks(only):

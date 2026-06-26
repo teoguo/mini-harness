@@ -39,12 +39,16 @@ class LLMClient:
         model: str | None = None,
         temperature: float = 0.0,
         timeout: float = 120.0,
+        max_retries: int = 5,
+        backoff_base: float = 1.0,
     ):
         self.base_url = (base_url or os.environ.get("HARNESS_BASE_URL", "https://api.deepseek.com")).rstrip("/")
         self.api_key = api_key or os.environ.get("HARNESS_API_KEY", "")
         self.model = model or os.environ.get("HARNESS_MODEL", "deepseek-chat")
         self.temperature = temperature
         self.timeout = timeout
+        self.max_retries = max_retries
+        self.backoff_base = backoff_base
         if not self.api_key:
             raise RuntimeError("Set HARNESS_API_KEY (see .env.example).")
 
@@ -57,33 +61,53 @@ class LLMClient:
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
+        payload = json.dumps(body).encode("utf-8")
 
-        req = urllib.request.Request(
-            f"{self.base_url}/chat/completions",
-            data=json.dumps(body).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
+        # Retry transient failures (429, 5xx, timeouts, connection resets) with
+        # exponential backoff. A real harness must survive a flaky network without
+        # crashing the whole eval — and without hammering a rate-limited endpoint.
+        # 402 (payment required / out of balance) is NOT transient: fail fast.
+        last_err: Exception | None = None
+        for attempt in range(self.max_retries):
+            req = urllib.request.Request(
+                f"{self.base_url}/chat/completions",
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            t0 = time.monotonic()
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                latency = time.monotonic() - t0
+                msg = data["choices"][0]["message"]
+                usage = data.get("usage", {}) or {}
+                return LLMResponse(
+                    content=msg.get("content"),
+                    tool_calls=msg.get("tool_calls") or [],
+                    prompt_tokens=usage.get("prompt_tokens", 0),
+                    completion_tokens=usage.get("completion_tokens", 0),
+                    latency_s=latency,
+                    raw_message=msg,
+                )
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "replace")
+                if e.code == 402:
+                    raise RuntimeError(f"LLM HTTP 402 (out of balance): {detail}") from e
+                if e.code != 429 and e.code < 500:
+                    # 4xx other than rate-limit are our bug (bad request) — don't retry.
+                    raise RuntimeError(f"LLM HTTP {e.code}: {detail}") from e
+                last_err = RuntimeError(f"LLM HTTP {e.code}: {detail}")
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+                last_err = RuntimeError(f"LLM network error: {e}")
+            except (KeyError, json.JSONDecodeError) as e:
+                last_err = RuntimeError(f"LLM malformed response: {e}")
 
-        t0 = time.monotonic()
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "replace")
-            raise RuntimeError(f"LLM HTTP {e.code}: {detail}") from e
-        latency = time.monotonic() - t0
+            if attempt < self.max_retries - 1:
+                # 1s, 2s, 4s, 8s ... capped at 30s.
+                time.sleep(min(self.backoff_base * (2 ** attempt), 30.0))
 
-        msg = data["choices"][0]["message"]
-        usage = data.get("usage", {}) or {}
-        return LLMResponse(
-            content=msg.get("content"),
-            tool_calls=msg.get("tool_calls") or [],
-            prompt_tokens=usage.get("prompt_tokens", 0),
-            completion_tokens=usage.get("completion_tokens", 0),
-            latency_s=latency,
-            raw_message=msg,
-        )
+        raise RuntimeError(f"LLM failed after {self.max_retries} attempts: {last_err}")
