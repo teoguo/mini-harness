@@ -25,11 +25,21 @@ def _safe_path(workspace: Path, rel: str) -> Path:
 
 # --- tool implementations -------------------------------------------------
 
+_READ_CAP = 20000
+
 def _read_file(workspace: Path, path: str) -> str:
     p = _safe_path(workspace, path)
     if not p.exists():
         return f"ERROR: {path} does not exist"
-    return p.read_text(encoding="utf-8", errors="replace")[:20000]
+    text = p.read_text(encoding="utf-8", errors="replace")
+    if len(text) > _READ_CAP:
+        # Tell the model the truth: it is NOT seeing the whole file. A real
+        # harness must surface truncation so the agent runs code over the full
+        # file instead of silently reasoning on a partial read.
+        return (text[:_READ_CAP] +
+                f"\n[... truncated: file is {len(text)} chars; showing first {_READ_CAP}. "
+                f"Process the whole file by running code, not by reading it here.]")
+    return text
 
 
 def _write_file(workspace: Path, path: str, content: str) -> str:

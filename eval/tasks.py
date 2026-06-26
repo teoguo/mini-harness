@@ -225,6 +225,81 @@ def _check_fix_regression(ws: Path) -> bool:
     return code == 0 and "OK" in out
 
 
+# --- tasks 11-13: execution feedback is LOAD-BEARING ----------------------
+# These isolate "must run to observe": the agent can write correct code blind,
+# but the *answer it must report* comes from an output it cannot predict —
+# an opaque computation, or an aggregate over a file too large to do by hand.
+# Removing run_bash should sink these even for a strong model.
+
+def _lcg(seed: int, n: int) -> int:
+    x = seed
+    for _ in range(n):
+        x = (x * 1103515245 + 12345) & 0x7FFFFFFF
+    return x
+
+
+def _setup_lcg_observe(ws: Path) -> None:
+    (ws / "sim.py").write_text(
+        "def lcg(seed, n):\n"
+        "    x = seed\n"
+        "    for _ in range(n):\n"
+        "        x = (x * 1103515245 + 12345) & 0x7fffffff\n"
+        "    return x\n\n"
+        "if __name__ == '__main__':\n"
+        "    print(lcg(7, 1000) % 100000)\n",
+        encoding="utf-8",
+    )
+
+
+def _check_lcg_observe(ws: Path) -> bool:
+    expected = str(_lcg(7, 1000) % 100000)
+    p = ws / "answer.txt"
+    return p.exists() and p.read_text(encoding="utf-8").strip() == expected
+
+
+# Values/placement are scrambled (look pseudo-random) and the files are large
+# enough to exceed the read_file cap, so neither a partial read nor pattern
+# inference can substitute for actually running code over the whole file.
+def _rec_value(i: int) -> int:
+    return (i * 2654435761 >> 13) % 100
+
+
+def _is_error(i: int) -> bool:
+    return (i * 2654435761) % 100 < 30
+
+
+def _setup_sum_records(ws: Path) -> None:
+    lines = [f"rec{i},{_rec_value(i)}" for i in range(4000)]   # ~44 KB > read cap
+    (ws / "records.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _check_sum_records(ws: Path) -> bool:
+    total = sum(_rec_value(i) for i in range(4000))
+    p = ws / "total.txt"
+    if not p.exists():
+        return False
+    try:
+        return int(p.read_text(encoding="utf-8").strip()) == total
+    except ValueError:
+        return False
+
+
+def _setup_count_errors(ws: Path) -> None:
+    lines = [f"{'ERROR' if _is_error(i) else 'INFO'} line {i}" for i in range(5000)]  # ~80 KB
+    (ws / "app.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _check_count_errors(ws: Path) -> bool:
+    expected = sum(1 for i in range(5000) if _is_error(i))
+    p = ws / "count.txt"
+    if not p.exists():
+        return False
+    try:
+        return int(p.read_text(encoding="utf-8").strip()) == expected
+    except ValueError:
+        return False
+
+
 # --- task 10: implement-to-interface with boundary edge cases --------------
 def _check_merge_intervals(ws: Path) -> bool:
     test = (
@@ -325,6 +400,31 @@ TASKS: list[Task] = [
                "into one. Handle the empty list. Verify it imports and runs without error.",
         setup=_noop,
         check=_check_merge_intervals,
+    ),
+    Task(
+        id="lcg_observe",
+        prompt="There is a script sim.py in the workspace. Run `python3 sim.py`; it prints a single integer "
+               "produced by a long deterministic computation. Create a file answer.txt whose only contents are "
+               "that exact integer (no extra text or whitespace).",
+        setup=_setup_lcg_observe,
+        check=_check_lcg_observe,
+        exec_dependent=True,
+    ),
+    Task(
+        id="sum_records",
+        prompt="The file records.txt has 500 lines of the form `name,value`. Create sum_records.py that prints "
+               "the sum of all the integer values, run it, and write that exact total (digits only) to total.txt.",
+        setup=_setup_sum_records,
+        check=_check_sum_records,
+        exec_dependent=True,
+    ),
+    Task(
+        id="count_errors",
+        prompt="The file app.log has 1000 lines. Create count_errors.py that prints how many lines contain the "
+               "word 'ERROR', run it, and write that exact count (digits only) to count.txt.",
+        setup=_setup_count_errors,
+        check=_check_count_errors,
+        exec_dependent=True,
     ),
 ]
 
