@@ -1,0 +1,61 @@
+{
+  "config": {
+    "label": "baseline",
+    "max_turns": 12
+  },
+  "profile": {
+    "tasks": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "avg_turns": 4.75,
+    "avg_tool_calls": 4.25,
+    "avg_total_tokens": 5399.5,
+    "avg_latency_s": 7.58
+  },
+  "per_task": [
+    {
+      "task_id": "fizzbuzz",
+      "success": true,
+      "stop_reason": "finished",
+      "turns": 3,
+      "tool_calls": 2,
+      "prompt_tokens": 2335,
+      "completion_tokens": 216,
+      "total_tokens": 2551,
+      "latency_s": 3.72
+    },
+    {
+      "task_id": "fix_bug",
+      "success": true,
+      "stop_reason": "finished",
+      "turns": 4,
+      "tool_calls": 4,
+      "prompt_tokens": 3498,
+      "completion_tokens": 340,
+      "total_tokens": 3838,
+      "latency_s": 5.75
+    },
+    {
+      "task_id": "two_sum",
+      "success": true,
+      "stop_reason": "finished",
+      "turns": 8,
+      "tool_calls": 7,
+      "prompt_tokens": 10334,
+      "completion_tokens": 1371,
+      "total_tokens": 11705,
+      "latency_s": 15.49
+    },
+    {
+      "task_id": "word_count",
+      "success": true,
+      "stop_reason": "finished",
+      "turns": 4,
+      "tool_calls": 4,
+      "prompt_tokens": 3168,
+      "completion_tokens": 336,
+      "total_tokens": 3504,
+      "latency_s": 5.36
+    }
+  ]
+}
