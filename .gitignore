@@ -1,5 +1,11 @@
+# Python artifacts
 __pycache__/
 *.pyc
+
+# Local credentials
 .env
+
+# Agent/eval workspaces (legacy repo-local and current tempdir basename)
 eval/_runs/
 workspace/
+mini-harness-runs/
