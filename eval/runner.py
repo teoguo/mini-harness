@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import shutil
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,7 +19,12 @@ from harness.agent import DEFAULT_SYSTEM        # noqa: E402
 from harness.trace import Trace                 # noqa: E402
 from eval.tasks import Task, get_tasks          # noqa: E402
 
-RUNS_DIR = Path(__file__).resolve().parent / "_runs"
+# Workspaces live OUTSIDE the repo tree (red-team finding): run_bash pins cwd
+# but is not an OS sandbox, so a repo-internal workspace let the evaluated agent
+# read evaluator internals (mirror generators, reference solutions) via a
+# `../..` path. A tempdir removes that relative-traversal escape; full process /
+# container isolation for adversarial models is future work (see README).
+RUNS_DIR = Path(tempfile.gettempdir()) / "mini-harness-runs"
 
 
 @dataclass
